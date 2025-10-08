@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ติดกลิ่นกาแฟ - เมนูสั่งเครื่องดื่ม</title>
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: #f5f3ef;
+      text-align: center;
+      color: #3c2f2f;
+      padding: 20px;
+    }
+    h1 {
+      color: #4b382a;
+    }
+    form {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      width: 320px;
+      margin: 20px auto;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    select, input, button {
+      margin: 10px 0;
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #c2b7a3;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    button {
+      background: #6b4e3d;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #5a3f30;
+    }
+    #total {
+      font-weight: bold;
+      margin-top: 10px;
+      color: #4b382a;
+    }
+    p#msg {
+      font-weight: bold;
+      color: green;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h1>☕ ติดกลิ่นกาแฟ</h1>
+  <form id="orderForm">
+    <input type="text" id="name" name="name" placeholder="ชื่อลูกค้า" required>
+    <select id="menu" name="menu" required>
+      <option value="">-- เลือกเมนู --</option>
+      <optgroup label="เมนูกาแฟ">
+        <option value="40">อเมริกาโน่เย็น 40.-</option>
+        <option value="40">คาปูชิโน่เย็น 40.-</option>
+        <option value="40">ลาเต้เย็น 40.-</option>
+        <option value="40">เอสเปรสโซ่เย็น 40.-</option>
+        <option value="50">ม็อคค่าเย็น 50.-</option>
+        <option value="50">แบล็คค็อฟฟี่ฮันนี่เลม่อน 50.-</option>
+        <option value="60">อเมริกาโน่ช่อดอกมะพร้าว 60.-</option>
+        <option value="50">อเมริกาโน่ส้ม 50.-</option>
+      </optgroup>
+      <optgroup label="เมนูชา">
+        <option value="40">ชาไทย 40.-</option>
+        <option value="40">เพียวมัทฉะ 40.-</option>
+        <option value="40">ชาเขียว 40.-</option>
+        <option value="50">มัทฉะลาเต้ 50.-</option>
+        <option value="40">นมชมพู 40.-</option>
+        <option value="60">โคโคนัทมัทฉะ 60.-</option>
+        <option value="40">นมสด 40.-</option>
+        <option value="60">มัทฉะน้ำผึ้งมะนาว 60.-</option>
+        <option value="45">โกโก้เย็น 45.-</option>
+      </optgroup>
+    </select>
+    <input type="number" id="qty" name="qty" min="1" value="1" placeholder="จำนวนแก้ว">
+    <div id="total">ยอดรวม: 0.-</div>
+    <button type="submit">ส่งคำสั่งซื้อ</button>
+  </form>
+
+  <p id="msg"></p>
+
+  <script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbwHSHtXa0jmUovlK677p_oZpaoBuMWf5QtmofOh9YyMuwmyYBwNatBtCI9wKTYuQXY/exec';
+    const form = document.getElementById('orderForm');
+    const msg = document.getElementById('msg');
+    const menu = document.getElementById('menu');
+    const qty = document.getElementById('qty');
+    const totalDiv = document.getElementById('total');
+
+    function calculateTotal() {
+      const price = parseFloat(menu.value) || 0;
+      const quantity = parseInt(qty.value) || 0;
+      const total = price * quantity;
+      totalDiv.innerText = `ยอดรวม: ${total}.-`;
+    }
+
+    menu.addEventListener('change', calculateTotal);
+    qty.addEventListener('input', calculateTotal);
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+        .then(response => {
+          msg.innerText = "ส่งคำสั่งซื้อเรียบร้อยแล้ว ☕";
+          form.reset();
+          totalDiv.innerText = "ยอดรวม: 0.-";
+        })
+        .catch(error => {
+          msg.innerText = "เกิดข้อผิดพลาด!";
+          console.error('Error!', error.message);
+        });
+    });
+  </script>
+</body>
+</html>
